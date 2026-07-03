@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import Navbar from "../../components/Navbar";
 import Footer from "../../components/Footer";
 import ProductGrid from "../../components/ProductGrid";
+import CategoryFAQ from "../../components/CategoryFAQ";
+import RelatedCategories from "../../components/RelatedCategories";
 import { categories, categoryDisplay, getCategoryBySlug } from "../../lib/categories";
 import { getProductsByCategoryId } from "../../lib/products";
 
@@ -21,6 +23,18 @@ export default async function CategoryPage({
 
   const display = categoryDisplay[category.slug];
   const products = getProductsByCategoryId(category.id);
+  const brandCount = new Set(products.map((p) => p.brandName)).size;
+  const inStockCount = products.filter((p) => p.skus.some((s) => s.isAvailable)).length;
+  const relatedCategories = categories
+    .filter((c) => c.slug !== category.slug)
+    .slice(0, 4);
+
+  const stats = [
+    { label: "Products listed", value: products.length },
+    { label: "Trusted brands", value: brandCount },
+    { label: "In stock now", value: inStockCount },
+    { label: "Avg. delivery", value: "24 hrs" },
+  ];
 
   return (
     <div className="flex flex-1 flex-col">
@@ -51,6 +65,15 @@ export default async function CategoryPage({
                 <p className="mt-1 text-white/80">{display.desc}</p>
               </div>
             </div>
+
+            <div className="mt-10 grid grid-cols-2 gap-6 border-t border-white/20 pt-6 sm:grid-cols-4">
+              {stats.map((stat) => (
+                <div key={stat.label}>
+                  <p className="text-2xl font-extrabold sm:text-3xl">{stat.value}</p>
+                  <p className="mt-1 text-sm text-white/70">{stat.label}</p>
+                </div>
+              ))}
+            </div>
           </div>
         </section>
 
@@ -78,6 +101,9 @@ export default async function CategoryPage({
           </p>
           <ProductGrid products={products} icon={display.icon} />
         </section>
+
+        <CategoryFAQ categoryName={category.name} />
+        <RelatedCategories categories={relatedCategories} />
       </main>
       <Footer />
     </div>
